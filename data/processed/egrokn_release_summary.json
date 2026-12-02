@@ -1,0 +1,25 @@
+{
+  "archive": "data-70-structure-16.csv(1).zip",
+  "sha256": "8c1256846e5ccfd41f279802f348a0276fe36d5c1da830fa5483e1719bc9826a",
+  "national_rows": 163717,
+  "prior_rows": 4374,
+  "added_numbers": 7,
+  "removed_numbers": 0,
+  "city_added": 25,
+  "city_removed": 0,
+  "selected_rows": 4381,
+  "city_registry_numbers": 326,
+  "region_rows": 4373,
+  "changes": {
+    "изменена": 3792,
+    "отсутствует": 582,
+    "добавлена": 589
+  },
+  "fields": {
+    "признак актуальности": 3792,
+    "признак публичности": 1660,
+    "Id-общая видовая принадлежность": 99,
+    "Изображение": 5,
+    "наименование документа": 9
+  }
+}
