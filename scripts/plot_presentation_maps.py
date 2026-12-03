@@ -216,7 +216,7 @@ def build_maps(out=MAPS,cache=CACHE):
     f,a=page("04","Охранные границы Покровского угла","Церковь Покрова от Пролома и Покровская башня · приказ № 1542",bounds(chart,130),cache)
     offs={'EOZ-1':(-13,10),'EOZ-2':(17,7),'EZRZ-1':(-18,10),'EZRZ-2':(-20,-14),
           'EZRZ-3':(15,9),'EZRZ-4':(15,-13),'EZRZ-5':(-22,2)}
-    regimes=zones[zones.evidence.eq('act_table')].set_index('zone_code')
+    regimes=zones[zones.subject.eq('Покровский угол')].set_index('zone_code')
     for k,v in parts.items():
         if k=="TERR":continue
         txt=k.replace('EOZ','ЕОЗ').replace('EZRZ','ЕЗРЗ')
@@ -258,27 +258,69 @@ def build_maps(out=MAPS,cache=CACHE):
                "Источники: федеральная выгрузка ЕГРОКН, 30.11.2026 • региональные документы по ВОКН • OSM",out/"06_егрокн_ноябрь.png")
     # 07: only known set representative marks, not the zone extents.
     zgroups=zones_group(zones)
-    zone_subjects=load(DATA/"city_zone_documented_subjects.geojson")
     f,a=page("07","Наследие Пскова: обзор","Городской округ · поселение · объекты и комплекты зон",city_extent,cache)
     draw_bounds(a,city);draw_set(a,s)
     h=obj_points(a,obj,.85)
     pts(a,zgroups,RED,'s',110,19,False)
-    pts(a,zone_subjects,RED,'X',85,20,False)
-    finish_map(f,a,[settlement_handle(),*h,marker("Комплект границ зоны охраны",RED,'s',False),marker("ОКН с отдельным актом о зонах",RED,'X',False),city_handle()],
-               "Квадрат отмечает комплект границ.\nКрест показывает местоположение ОКН с отдельным актом о зонах.",
+    finish_map(f,a,[settlement_handle(),*h,marker("Комплект границ зоны охраны",RED,'s',False),city_handle()],
+               "Квадрат отмечает комплект границ зон охраны. Контуры и режимы см. на картах 08 и 10.",
                "Источники: приказ № 564 • ЕГРОКН и региональные акты • документированные зоны",out/"07_обзор_наследия.png")
-    # 08: do not infer official exact codes from inherited GIS.
-    f,a=page("08","Зоны охраны Пскова","Сверенные границы по актам и контуры исходного ГИС-слоя",bounds(gpd.GeoSeries([s.iloc[0],zones.geometry.union_all().envelope],crs=TARGET_CRS),390),cache)
+    # 08: same municipality extent as the inventory and overview maps.
+    f,a=page("08","Зоны охраны Пскова","Охват всего города · границы по найденным актам",city_extent,cache)
+    draw_bounds(a,city);draw_set(a,s,False)
+    hz=draw_city_regimes(a,zones)
+    finish_map(f,a,[*hz,line("Граница поселения",SET),city_handle()],
+               "Контуры по актам не образуют полный перечень. Карта 10: детали.\n\n*Исключения по акту.",
+               "Акты № 1540–1542, 1548 и 92 • серый пунктир: рабочий слой проекта",out/"08_зоны_охраны.png")
+    # Central detail is enlarged without changing the citywide locator.
+    central_reference=zones[~zones.act.fillna("").str.contains("1540|1548")]
+    center=bounds(gpd.GeoSeries([s.iloc[0],central_reference.geometry.union_all().envelope],crs=TARGET_CRS),390)
+    f,a=page("10","Зоны охраны в центре Пскова","Сравнение режимов нового капитального строительства",center,cache)
+    zx,zy,zx1,zy1=zones.total_bounds
+    assert a.get_xlim()[0]<=zx<=zx1<=a.get_xlim()[1] and a.get_ylim()[0]<=zy<=zy1<=a.get_ylim()[1]
     draw_set(a,s,False)
-    hz=group_regions(a,zones,include_codes=False)
-    pts(a,zgroups,RED,'s',68,16,False)
-    pts(a,zone_subjects,RED,'X',65,17,False)
-    finish_map(f,a,[*hz,marker("Комплект границ по акту",RED,'s',False),marker("ОКН с отдельным актом о зонах",RED,'X',False),line("Граница поселения",SET)],
-               "Зоны утверждаются отдельными актами.\nНа карте показаны доступные для этой сверки контуры.\nКоды Покровского угла: карта 04.\nАкты № 1540, 1541 и 1548 показаны по объектам.",
-               "Источники: проверенные координатные приложения к актам • рабочий GeoPackage проекта",out/"08_зоны_охраны.png")
+    hz=draw_city_regimes(a,zones)
+    for subject, name, offset in (
+        ("Троицкий собор и Приказная палата", "Кремль", (12,12)),
+        ("Мирожский монастырь", "Мирожский монастырь", (-12,-14)),
+        ("Покровский угол", "Покровский угол", (13,-11)),
+        ("Церковь Косьмы и Дамиана с Примостья", "Косьмы и Дамиана", (14,9)),
+        ("Дом жилой, Рижский проспект, 7", "Рижский пр., 7", (-12,-9)),
+    ):
+        group=zones[zones.subject.eq(subject)]
+        anchor=group.geometry.union_all().representative_point()
+        label(a,anchor,name,offset,size=10.4,leader=True)
+    finish_map(f,a,[*hz,line("Граница поселения",SET)],
+               "Кремль · № 1548\nЕЗРЗ-1–6; ЕЗОПЛ\n\nМирожский монастырь · № 1540\nЗРЗ-1–4; ЗОЛ-1, ЗОЛ-2\n\nПокровский угол · № 1542\nЕОЗ-1, ЕОЗ-2; ЕЗРЗ-1–5\n\nКосьмы и Дамиана · № 1541\nЗРЗ-1, ЗРЗ-2\n\nРижский пр., 7 · № 92\nЗРЗ-1, ЗРЗ-3.1, ЗРЗ-3.2, ЗРЗ-4\n\n*Исключения по акту.",
+               "Акты № 1540–1542, 1548 и 92 • серый пунктир: рабочий слой проекта",out/"10_зоны_охраны_центр.png")
     # viewpoints are plotted below in their own specified style
     build_views(out,cache,s)
     print("Экспорт:",out,flush=True)
+
+
+def draw_city_regimes(ax,zones):
+    legacy=zones[zones.evidence.eq("legacy_unverified")]
+    show=group_regions(ax,legacy)
+    regimes=zones[zones.evidence.eq("act_table")]
+    for mask,clr,title in [
+        (regimes.capital_construction.eq("special_conditions"),SPECIAL,"Особые условия по акту"),
+        (regimes.capital_construction.eq("regulated"),ZER,"Капстроительство по регламенту"),
+        (regimes.capital_construction.str.startswith("prohibited"),OZ,"Новое капстроительство запрещено*"),
+    ]:
+        q=regimes[mask]
+        closed=q[q.display.eq("polygon")]
+        opened=q[q.display.ne("polygon")]
+        style(closed,ax,facecolor=clr,alpha=.40,edgecolor=clr,linewidth=1.15,zorder=7)
+        landscape=closed[closed.zone_kind.eq("landscape")]
+        style(landscape,ax,facecolor="none",edgecolor=clr,hatch="///",linewidth=.45,zorder=8)
+        style(closed.boundary,ax,color=clr,linewidth=1.1,zorder=8)
+        style(opened,ax,color=clr,linewidth=1.5,linestyle=':',zorder=8)
+        show.append(area(title,(*mc.to_rgb(clr),.48),clr))
+    if len(regimes[regimes.display.ne("polygon")]):
+        show.append(line("Контур без заливки",DASH,":",1.4))
+    if regimes.zone_kind.eq("landscape").any():
+        show.append(area("Охраняемый ландшафт","none",OZ,"///"))
+    return show
 
 
 def build_views(out,cache,s):
