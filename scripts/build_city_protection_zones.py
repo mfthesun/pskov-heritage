@@ -5,6 +5,7 @@ from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
+from shapely import make_valid
 from shapely.geometry import MultiLineString, Polygon
 from shapely.ops import unary_union
 
@@ -215,10 +216,6 @@ HOLES = {
 
 # Grossly inconsistent printed vertices, not corrected by guessing.
 EXCLUDED_PARTS = {
-    ("982","ЕЗРЗ-3","outer_1"), # point 204 is 450 km outside the city
-    ("982","ЕЗРЗ-3","outer_2"), # conflicting coordinates for points in adjoining sections
-    ("982","ЕЗРЗ-4","outer_4"),
-    ("982","ЕЗРЗ-4","outer_8"),
     ("1543","ЕЗРЗ-2","outer4"), # platform-sized label, 0.5 km edges
     ("1544","ЗРЗ-1","outer_1"), # point 87, 1.6 km jump
     ("1544","ЗРЗ-2","outer_2"), # point 95, 1.5 km jump
@@ -236,8 +233,51 @@ def read_ring(rows):
         points[-1]=points[0]
     return points
 
+# Presentation-only reconstruction; never overwrite the coordinates in the act table.
+APPROX_982 = {("ЕЗРЗ-3", "outer_1"), ("ЕЗРЗ-3", "outer_2"),
+              ("ЕЗРЗ-4", "outer_4"), ("ЕЗРЗ-4", "outer_8")}
+
+
+def polygon_pieces(shape):
+    if shape.geom_type == "Polygon":
+        return [shape]
+    return [p for child in getattr(shape, "geoms", ()) for p in polygon_pieces(child)]
+
+
+def reconstruct_982(rows):
+    by_key = {(code, key): frame for (code, key), frame in rows.groupby(["zone_code", "ring"])}
+    a = ("ЕЗРЗ-3", "outer_1")
+    b = ("ЕЗРЗ-3", "outer_2")
+    c = ("ЕЗРЗ-4", "outer_4")
+    d = ("ЕЗРЗ-4", "outer_8")
+
+    def index(key, ids):
+        return {int(t.vertex):(t.y_east_m, t.x_north_m)
+                for t in by_key[key].itertuples() if int(t.vertex) in ids}
+
+    def shell(key, replacements):
+        return Polygon([replacements.get(int(t.vertex), (t.y_east_m, t.x_north_m))
+                        for t in by_key[key].itertuples()])
+
+    # The neighbors of 204 have northings 499493.34 and 499488.33.
+    outer = shell(a, {204: (1273226.66, 499497.0)})
+    holes = [piece for key in HOLES[("982", *a)]
+             for piece in polygon_pieces(make_valid(shell((a[0], key), {})))]
+    result = {
+        a: outer.difference(unary_union(holes)),
+        b: shell(b, index(c, range(948, 951)) | index(d, range(966, 970))),
+        c: shell(c, index(b, range(948, 951))),
+        d: shell(d, index(c, range(948, 951)) | index(b, range(966, 970))),
+    }
+    if not all(g.is_valid and g.area > 0 and 499000 <= g.bounds[1] < g.bounds[3] <= 501000
+               for g in result.values()):
+        raise ValueError("Invalid presentation reconstruction for act 982")
+    return result
+
+
 def additional_zones(path):
     groups = pd.read_csv(path, dtype={"act": str})
+    approximate = reconstruct_982(groups[groups.act.eq("982")]) if groups.act.eq("982").any() else {}
     for (act, code), q in groups.groupby(["act", "zone_code"], sort=False):
         rings = {key:read_ring(v) for key,v in q.groupby("ring")}
         for key, exterior in rings.items():
@@ -255,14 +295,18 @@ def additional_zones(path):
             if can_fill and ident in TOUCHING_HOLES:
                 shape=Polygon(exterior).difference(unary_union([Polygon(h) for h in holes]))
             valid=can_fill and shape.is_valid and not shape.is_empty
-            if not valid:
+            is_approximate = act == "982" and (code, key) in APPROX_982
+            if is_approximate:
+                shape, valid = approximate[code, key], True
+            elif not valid:
                 shape=MultiLineString([exterior,*holes])
             name,url,subject=SOURCES[act]
             construction,height,clause=SUPPLEMENT_REGIMES.get(act,{}).get(code,
                 ("regulated",None,"Приложение 2"))
             kind="landscape" if code.startswith(("ЗОЛ","ЕЗОПЛ","ЕЗОЛ")) else "special" if code=="ОЗ" else "regulation"
             yield dict(
-                evidence="act_table",zone_kind=kind,zone_code=code,
+                evidence="presentation_approximation" if is_approximate else "act_table",
+                zone_kind=kind,zone_code=code,
                 zone_type={"landscape":"Зона охраняемого природного ландшафта",
                            "special":"Охранная зона"}.get(kind,"Зона регулирования застройки и хозяйственной деятельности"),
                 source_fid=None,act=name,act_url=url,subject=subject,part=key,

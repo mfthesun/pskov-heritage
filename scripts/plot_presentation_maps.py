@@ -273,9 +273,25 @@ def build_maps(out=MAPS,cache=CACHE):
     print("Экспорт:",out,flush=True)
 
 
+def draw_982_overlap(ax, zones):
+    q = zones[zones.act.fillna("").str.endswith("№ 982")]
+    if not {"ЕЗРЗ-3", "ЕЗРЗ-4"}.issubset(set(q.zone_code)):
+        return None
+    conflict = q[q.zone_code.eq("ЕЗРЗ-3")].geometry.union_all().intersection(
+        q[q.zone_code.eq("ЕЗРЗ-4")].geometry.union_all())
+    # Ignore sub-square-metre overlay slivers; keep all material conflicts.
+    pieces = list(conflict.geoms) if hasattr(conflict, "geoms") else [conflict]
+    pieces = [p for p in pieces if p.area > 1]
+    if not pieces:
+        return None
+    mask = gpd.GeoSeries(pieces, crs=TARGET_CRS)
+    style(mask,ax,facecolor="#f9edaa",edgecolor="#773b1c",hatch="xxx",linewidth=.65,zorder=7.8)
+    return area("Пересечение разных высотных ограничений","#f9edaa","#773b1c","xxx")
+
+
 def draw_city_regimes(ax,zones):
     # The unverified layer remains in the source inventory, not on the slide.
-    regimes=zones[zones.evidence.eq("act_table")]
+    regimes=zones[zones.evidence.isin(["act_table","presentation_approximation"])]
     special=regimes.capital_construction.eq("special_conditions")
     show=[]
     for mask,clr,title in [
@@ -302,6 +318,7 @@ def draw_city_regimes(ax,zones):
             show.append(area(title,(*mc.to_rgb(clr),.36),clr))
         elif len(opened):
             show.append(line(title,clr,":",1.4))
+    overlap = draw_982_overlap(ax, regimes)
     # Do not silently choose a height where the published parts conflict.
     m=regimes[regimes.act.fillna("").str.endswith("№ 1141")]
     if {"ЕЗРЗ 2.2","ЕЗРЗ 3.2"}.issubset(set(m.zone_code)):
@@ -309,7 +326,9 @@ def draw_city_regimes(ax,zones):
             m[m.zone_code.eq("ЕЗРЗ 3.2")].geometry.union_all())
         if intersection.area>1:
             style(series(intersection),ax,facecolor="#f9edaa",edgecolor="#773b1c",hatch="xxx",linewidth=.9,zorder=22)
-            show.append(area("Пересечение разных высотных ограничений","#f9edaa","#773b1c","xxx"))
+            overlap = area("Пересечение разных высотных ограничений","#f9edaa","#773b1c","xxx")
+    if overlap is not None:
+        show.append(overlap)
     if regimes.display.eq("line_no_fill").any():
         show.append(line("Цветной пунктир: только граница зоны",DASH,":",1.4))
     if len(regimes) and regimes.zone_kind.eq("landscape").any():

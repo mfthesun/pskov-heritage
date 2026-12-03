@@ -9,7 +9,7 @@ from shapely.geometry import box
 
 from .plot_presentation_maps import (
     CACHE, DATA, MAPS, PSKOKN, PUR, RED, SET, TARGET_CRS,
-    bounds, draw_city_regimes, draw_set, load, obj_points,
+    bounds, draw_982_overlap, draw_city_regimes, draw_set, load, obj_points,
     pts, series, settlement_shape, style,
 )
 from .presentation_maptools import add_base, area, finish_map, label, line, marker, new_map
@@ -134,7 +134,7 @@ def regional_sheet(path,extent,settlement,zones,objects,act,cache,offsets):
     assert len(selected) and (selected.display=="polygon").all()
     assert box(*extent).covers(selected.geometry.union_all())
     colors={"923":{"ЕЗРЗ-1":"#a65325","ЕЗРЗ-2":"#19696b","ЕЗРЗ-3":"#334e9c"},
-            "982":{"ЕЗРЗ-1":"#8e2c32","ЕЗРЗ-2":"#b46629","ЕЗРЗ-4":"#19696b","ЕЗРЗ-5":"#334e9c"}}[act]
+            "982":{"ЕЗРЗ-1":"#8e2c32","ЕЗРЗ-2":"#b46629","ЕЗРЗ-3":"#7f4990","ЕЗРЗ-4":"#19696b","ЕЗРЗ-5":"#334e9c"}}[act]
     handles=[]
     for code,q in selected.groupby("zone_code",sort=True):
         color=colors[code]
@@ -148,6 +148,10 @@ def regional_sheet(path,extent,settlement,zones,objects,act,cache,offsets):
         else:
             text=f"{code} · новое капстроительство запрещено"
         handles.append(area(text,(*mc.to_rgb(color),.34),color))
+    if act == "982":
+        overlap = draw_982_overlap(a, selected)
+        if overlap is not None:
+            handles.append(overlap)
     landmarks(a,objects,offsets)
     finish_map(f,a,[*handles,line(SET_LINE,SET)],path)
 
