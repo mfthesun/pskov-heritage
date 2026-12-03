@@ -1,0 +1,74 @@
+﻿Иллюстрации для презентации «Историко-культурное наследие Пскова»
+
+Порядок: город и реки → смена планировки → типы застройки → конкретные участки и панорамы.
+Файлы пропорционально уменьшены до 3000 px по длинной стороне, без кадрирования, и сохранены в JPEG; размеры оригиналов на страницах Wikimedia Commons. В подписи или на слайде с источниками сохраняйте имя автора, ссылку на источник и лицензию; отмечайте кадрирование и другие изменения.
+
+01_Krom.jpg: Кром и Троицкий собор со стороны Великой
+Александр Байдуков, 2019 · CC BY-SA 4.0
+Обложка раздела: река, крепостная стена и главная доминанта в одном кадре.
+Страница: https://commons.wikimedia.org/wiki/File:Pskov._The_ensemble_of_the_Pskov_Kremlin_from_the_Velikaya_river.jpg
+Оригинал: https://upload.wikimedia.org/wikipedia/commons/a/ac/Pskov._The_ensemble_of_the_Pskov_Kremlin_from_the_Velikaya_river.jpg
+Лицензия: https://creativecommons.org/licenses/by-sa/4.0/
+
+02_Pskov_1740.jpg: План Пскова, 1740. Опубликован Н. Ф. Окуличем-Казариным в 1915 году
+Автор плана неизвестен. Н. Ф. Окулич-Казарин, «Новые данные по топографии и истории Пскова», 1915 · Общественное достояние
+Исторический каркас. Показать план рядом с планом конца XIX века; на проекторе можно увеличить центр.
+Страница: https://commons.wikimedia.org/wiki/File:Pskov_plan_1740.jpg
+Оригинал: https://upload.wikimedia.org/wikipedia/commons/d/d1/Pskov_plan_1740.jpg
+Лицензия: https://creativecommons.org/publicdomain/mark/1.0/
+
+03_Pskov_1890.jpg: План Пскова конца XIX века. Каменные строения отмечены сиреневым, деревянные — оранжево-розовым
+Рейнгольдт, около 1890 · Общественное достояние
+Морфология: сопоставить уличную сеть и пятна застройки с планом 1740 года. Уместна отдельная врезка квартала.
+Страница: https://commons.wikimedia.org/wiki/File:Pskov_plan_around_1890.jpg
+Оригинал: https://upload.wikimedia.org/wikipedia/commons/9/91/Pskov_plan_around_1890.jpg
+Лицензия: https://creativecommons.org/publicdomain/mark/1.0/
+
+04_Pogankiny_palaty.jpg: Поганкины палаты, 1671–1679. Каменные купеческие палаты
+GAlexandrova · CC BY-SA 4.0
+От планов перейти к отдельным типам зданий. Поставить рядом с фотографией доходного дома.
+Страница: https://commons.wikimedia.org/wiki/File:564._%D0%9F%D1%81%D0%BA%D0%BE%D0%B2._%D0%9F%D0%B0%D0%BB%D0%B0%D1%82%D1%8B_%D0%9F%D0%BE%D0%B3%D0%B0%D0%BD%D0%BA%D0%B8%D0%BD%D1%8B%D1%85.jpg
+Оригинал: https://upload.wikimedia.org/wikipedia/commons/5/54/564._%D0%9F%D1%81%D0%BA%D0%BE%D0%B2._%D0%9F%D0%B0%D0%BB%D0%B0%D1%82%D1%8B_%D0%9F%D0%BE%D0%B3%D0%B0%D0%BD%D0%BA%D0%B8%D0%BD%D1%8B%D1%85.jpg
+Лицензия: https://creativecommons.org/licenses/by-sa/4.0/
+
+05_Ulitsy_1910_1917.jpg: Великолуцкая, Сергиевская и Плоская улицы. Открытка 1910–1917 годов
+Автор не указан · Общественное достояние
+Улица, а не только отдельный фасад: показать, как здания формируют уличный фронт. Оригинал 1095×691, не растягивать на весь слайд.
+Страница: https://commons.wikimedia.org/wiki/File:%D0%9F%D1%81%D0%BA%D0%BE%D0%B2_%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%BE%D0%BB%D1%83%D1%86%D0%BA%D0%B0%D1%8F_%D0%A1%D0%B5%D1%80%D0%B3%D0%B8%D0%B5%D0%B2%D1%81%D0%BA%D0%B0%D1%8F_%D0%B8_%D0%9F%D0%BB%D0%BE%D1%81%D0%BA%D0%B0%D1%8F_%D1%83%D0%BB%D0%B8%D1%86%D1%8B%2C_%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D0%BA%D0%B0_1910-1917_%D0%B3%D0%BE%D0%B4%D0%BE%D0%B2.jpg
+Оригинал: https://upload.wikimedia.org/wikipedia/commons/2/28/%D0%9F%D1%81%D0%BA%D0%BE%D0%B2_%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%BE%D0%BB%D1%83%D1%86%D0%BA%D0%B0%D1%8F_%D0%A1%D0%B5%D1%80%D0%B3%D0%B8%D0%B5%D0%B2%D1%81%D0%BA%D0%B0%D1%8F_%D0%B8_%D0%9F%D0%BB%D0%BE%D1%81%D0%BA%D0%B0%D1%8F_%D1%83%D0%BB%D0%B8%D1%86%D1%8B%2C_%D0%BE%D1%82%D0%BA%D1%80%D1%8B%D1%82%D0%BA%D0%B0_1910-1917_%D0%B3%D0%BE%D0%B4%D0%BE%D0%B2.jpg
+Лицензия: https://creativecommons.org/publicdomain/mark/1.0/
+
+06_Mariinskaya_gimnaziya.jpg: Доходный дом Орлова (Мариинская гимназия), ул. Гоголя, 19
+Starling8, 2014 · CC BY-SA 3.0
+Частный пример по Полонищу. Вертикальный снимок хорошо встаёт справа от карты района.
+Страница: https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE%D1%85%D0%BE%D0%B4%D0%BD%D1%8B%D0%B9_%D0%B4%D0%BE%D0%BC_%D0%9E%D1%80%D0%BB%D0%BE%D0%B2%D0%B0_%28%D0%9C%D0%B0%D1%80%D0%B8%D0%B8%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_%D0%B3%D0%B8%D0%BC%D0%BD%D0%B0%D0%B7%D0%B8%D1%8F%29.jpg
+Оригинал: https://upload.wikimedia.org/wikipedia/commons/8/87/%D0%94%D0%BE%D1%85%D0%BE%D0%B4%D0%BD%D1%8B%D0%B9_%D0%B4%D0%BE%D0%BC_%D0%9E%D1%80%D0%BB%D0%BE%D0%B2%D0%B0_%28%D0%9C%D0%B0%D1%80%D0%B8%D0%B8%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_%D0%B3%D0%B8%D0%BC%D0%BD%D0%B0%D0%B7%D0%B8%D1%8F%29.jpg
+Лицензия: https://creativecommons.org/licenses/by-sa/3.0/
+
+07_Olginskaya_nab.jpg: Послевоенный жилой дом, Ольгинская наб., 4/1
+Mary Linnik, 2017 · CC BY-SA 4.0
+Пример масштаба и архитектуры одного послевоенного дома; не выдавать за тип всего города.
+Страница: https://commons.wikimedia.org/wiki/File:%D0%94%D0%BE%D0%BC_%D0%B6%D0%B8%D0%BB%D0%BE%D0%B9%2C_%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%D0%B2%D0%BE%D0%B5%D0%BD%D0%BD%D0%BE%D0%B9_%D0%BF%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B8%2C_%D0%BD%D0%B0_%D0%9E%D0%BB%D1%8C%D0%B3%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B9_%D0%BD%D0%B0%D0%B1%D0%B5%D1%80%D0%B5%D0%B6%D0%BD%D0%BE%D0%B9._%D0%9F%D1%81%D0%BA%D0%BE%D0%B2.jpg
+Оригинал: https://upload.wikimedia.org/wikipedia/commons/4/4b/%D0%94%D0%BE%D0%BC_%D0%B6%D0%B8%D0%BB%D0%BE%D0%B9%2C_%D0%BF%D0%BE%D1%81%D0%BB%D0%B5%D0%B2%D0%BE%D0%B5%D0%BD%D0%BD%D0%BE%D0%B9_%D0%BF%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B8%2C_%D0%BD%D0%B0_%D0%9E%D0%BB%D1%8C%D0%B3%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B9_%D0%BD%D0%B0%D0%B1%D0%B5%D1%80%D0%B5%D0%B6%D0%BD%D0%BE%D0%B9._%D0%9F%D1%81%D0%BA%D0%BE%D0%B2.jpg
+Лицензия: https://creativecommons.org/licenses/by-sa/4.0/
+
+08_Pokrovskaya_bashnya.jpg: Покровская башня и участок крепостной стены со стороны Великой
+Olegogovna, 2013 · CC BY-SA 4.0
+Кейс «Покровский угол»: поставить рядом с картой фрагмента № 13.
+Страница: https://commons.wikimedia.org/wiki/File:%D0%92%D0%B8%D0%B4_%D0%BD%D0%B0_%D0%9F%D0%BE%D0%BA%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D1%83%D1%8E_%D0%B1%D0%B0%D1%88%D0%BD%D1%8E_%D0%B8_%D1%87%D0%B0%D1%81%D1%82%D1%8C_%D1%81%D1%82%D0%B5%D0%BD%D1%8B_%D1%81%D0%BE_%D1%81%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B_%D1%80%D0%B5%D0%BA%D0%B8_%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%BE%D0%B9.JPG
+Оригинал: https://upload.wikimedia.org/wikipedia/commons/f/f4/%D0%92%D0%B8%D0%B4_%D0%BD%D0%B0_%D0%9F%D0%BE%D0%BA%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D1%83%D1%8E_%D0%B1%D0%B0%D1%88%D0%BD%D1%8E_%D0%B8_%D1%87%D0%B0%D1%81%D1%82%D1%8C_%D1%81%D1%82%D0%B5%D0%BD%D1%8B_%D1%81%D0%BE_%D1%81%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B_%D1%80%D0%B5%D0%BA%D0%B8_%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%BE%D0%B9.JPG
+Лицензия: https://creativecommons.org/licenses/by-sa/4.0/
+
+09_Mirozhsky_monastyr.jpg: Мирожский монастырь с противоположного берега Великой
+Drozd, 2018 · CC BY 4.0
+Пара к Покровской башне: на противоположных берегах разные типы доминант, фортификационная и монастырская.
+Страница: https://commons.wikimedia.org/wiki/File:View_of_the_churches_of_Mirozhsky_Monastery.jpg
+Оригинал: https://upload.wikimedia.org/wikipedia/commons/0/03/View_of_the_churches_of_Mirozhsky_Monastery.jpg
+Лицензия: https://creativecommons.org/licenses/by/4.0/
+
+10_Dolina_Pskovy.jpg: Долина Псковы и Гремячая башня
+SaninAl, 2015 · CC BY-SA 4.0
+Рядом с картой охраняемых видов № 09. Это иллюстрация долины, а не подтверждённая съёмка с нормативной видовой точки.
+Страница: https://commons.wikimedia.org/wiki/File:%D0%93%D1%80%D0%B5%D0%BC%D1%8F%D1%87%D0%B0%D1%8F_%D0%B1%D0%B0%D1%88%D0%BD%D1%8F_%D0%B8_%D0%9F%D1%81%D0%BA%D0%BE%D0%B2%D0%B0.jpg
+Оригинал: https://upload.wikimedia.org/wikipedia/commons/c/c7/%D0%93%D1%80%D0%B5%D0%BC%D1%8F%D1%87%D0%B0%D1%8F_%D0%B1%D0%B0%D1%88%D0%BD%D1%8F_%D0%B8_%D0%9F%D1%81%D0%BA%D0%BE%D0%B2%D0%B0.jpg
+Лицензия: https://creativecommons.org/licenses/by-sa/4.0/
