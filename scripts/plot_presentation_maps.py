@@ -248,11 +248,10 @@ def build_maps(out=MAPS,cache=CACHE):
                [*hz,line("Граница исторического поселения",SET),city_handle()],
                out/"08_зоны_охраны.png")
     # Central detail is enlarged without changing the citywide locator.
-    central_reference=zones[~zones.act.fillna("").str.contains("1540|1548")]
+    central_reference=zones[zones.evidence.eq("legacy_unverified") |
+        zones.act.fillna("").str.contains("1541|1542|№ 92")]
     center=bounds(gpd.GeoSeries([s.iloc[0],central_reference.geometry.union_all().envelope],crs=TARGET_CRS),390)
     f,a=page(center,cache)
-    zx,zy,zx1,zy1=zones.total_bounds
-    assert a.get_xlim()[0]<=zx<=zx1<=a.get_xlim()[1] and a.get_ylim()[0]<=zy<=zy1<=a.get_ylim()[1]
     draw_set(a,s,False)
     hz=draw_city_regimes(a,zones)
     for subject, name, offset in (
@@ -288,7 +287,7 @@ def draw_city_regimes(ax,zones):
          "Новое капитальное строительство с ограничениями"),
         (special & regimes.zone_code.eq("ЕЗРЗ-1"),SPECIAL,
          "В скверах новое капитальное строительство запрещено"),
-        (special & regimes.zone_code.eq("ЕЗРЗ-2"),LOOKOUT,
+        ((special & regimes.zone_code.eq("ЕЗРЗ-2")) | regimes.capital_construction.eq("viewing_platforms"),LOOKOUT,
          "Смотровые площадки"),
     ]:
         q=regimes[mask]
@@ -303,7 +302,9 @@ def draw_city_regimes(ax,zones):
             show.append(area(title,(*mc.to_rgb(clr),.36),clr))
         elif len(opened):
             show.append(line(title,clr,":",1.4))
-    if regimes.zone_kind.eq("landscape").any():
+    if regimes.display.eq("line_no_fill").any():
+        show.append(line("Цветной пунктир: только граница зоны",DASH,":",1.4))
+    if len(regimes) and regimes.zone_kind.eq("landscape").any():
         show.append(area("Охраняемый ландшафт","none",OZ,"///"))
     return show
 

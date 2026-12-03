@@ -27,3 +27,12 @@ def test_transparent_presentation_has_grid_north_and_lower_right_legend(tmp_path
         assert all(image.getpixel(p)[3] == 0 for p in [(0, 0), (2399, 0), (0, 1799), (2399, 1799)])
         assert image.getpixel((850, 700))[3] == 255
         assert "Esri" in image.info["Description"]
+
+
+def test_detail_extents_use_native_detail_without_upscaling():
+    from scripts.plot_presentation_details import CENTER, NORTH, SOUTH
+    from scripts.presentation_maptools import source_pixel_counts
+
+    for extent in (CENTER, NORTH, SOUTH):
+        assert min(source_pixel_counts(extent, 16)) >= 1660
+        assert min(source_pixel_counts(extent, 15)) < 1660

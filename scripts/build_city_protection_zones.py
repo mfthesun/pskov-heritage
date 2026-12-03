@@ -1,10 +1,12 @@
 """Write a presentation inventory of documented and unverified protection zones."""
 import argparse
+from math import hypot
 from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
 from shapely.geometry import MultiLineString, Polygon
+from shapely.ops import unary_union
 
 from .plot_pokrova_boundaries import MSK60, read_boundaries
 
@@ -66,6 +68,16 @@ SOURCES = {
     "1540": ("Приказ Минкультуры России 13.08.2024 № 1540",
              "https://bazanpa.ru/minkultury-rossii-prikaz-n1540-ot13082024-h6552568/",
              "Мирожский монастырь"),
+    "1543": ("Приказ Минкультуры России 13.08.2024 № 1543",
+             "https://bazanpa.ru/minkultury-rossii-prikaz-n1543-ot13082024-h6565010/", "Богоявление с Запсковья, Петра и Павла с Буя, Гремячая башня"),
+    "1544": ("Приказ Минкультуры России 13.08.2024 № 1544",
+             "https://legalacts.ru/doc/prikaz-minkultury-rossii-ot-13082024-n-1544-ob-utverzhdenii/", "Церковь Георгия со Взвоза"),
+    "1545": ("Приказ Минкультуры России 13.08.2024 № 1545",
+             "https://bazanpa.ru/minkultury-rossii-prikaz-n1545-ot13082024-h6549787/", "Собор Иоанна Предтечи"),
+    "1546": ("Приказ Минкультуры России 13.08.2024 № 1546",
+             "https://bazanpa.ru/minkultury-rossii-prikaz-n1546-ot13082024-h6556262/", "Церковь Василия на Горке"),
+    "1547": ("Приказ Минкультуры России 13.08.2024 № 1547",
+             "https://sudact.ru/law/prikaz-minkultury-rossii-ot-13082024-n-1547/prilozhenie-n-1/prilozhenie-n-2/", "Церковь Успения с Пароменья"),
     "1548": ("Приказ Минкультуры России 13.08.2024 № 1548",
              "https://bazanpa.ru/minkultury-rossii-prikaz-n1548-ot13082024-h6563186/",
              "Троицкий собор и Приказная палата"),
@@ -86,6 +98,43 @@ SUPPLEMENT_REGIMES = {
         "ЗОЛ-2": ("prohibited", None, "12.1"),
     },
     "1541": {"ЗРЗ-1": ("prohibited", None, "2.1"), "ЗРЗ-2": ("regulated", 17, "3.2")},
+    "1543": {
+        "ЕЗРЗ-1": ("regulated", 8, "1.2"),
+        "ЕЗРЗ-2": ("prohibited", None, "4.1"),
+        "ЕЗРЗ-3": ("regulated", 12, "5.2"),
+        "ЕЗРЗ-4": ("regulated", 11, "7.2"),
+        "ЕЗРЗ-5": ("regulated", 17, "9.2"),
+        "ЕЗРЗ-6": ("prohibited", None, "12.1"),
+        "ЕЗОПЛ": ("prohibited", None, "14.1"),
+    },
+    "1544": {
+        "ОЗ": ("prohibited_except_regeneration", None, "2.1"),
+        "ЗРЗ-1": ("regulated", 8, "3.2"),
+        "ЗРЗ-2": ("prohibited", None, "6.1"),
+        "ЗРЗ-3": ("regulated", 14, "7.2"),
+        "ЗРЗ-4": ("regulated", 17, "9.2"),
+        "ЗРЗ-5": ("prohibited", None, "12.1"),
+    },
+    "1545": {
+        "ЗРЗ-1": ("prohibited", None, "2.1"),
+        "ЗРЗ-2": ("viewing_platforms", None, "3.1, 3.3, 4"),
+        "ЗРЗ-3": ("regulated", 12, "5.2"),
+        "ЗРЗ-4": ("regulated", 16, "7.1"),
+        "ЗРЗ-5": ("regulated", 18, "9.1"),
+    },
+    "1546": {
+        "ЗРЗ-1": ("prohibited", None, "2.1"),
+        "ЗРЗ-2": ("regulated", 12, "3.2"),
+        "ЗРЗ-3": ("regulated", 14, "5.2"),
+        "ЗРЗ-4": ("regulated", 18, "7.2"),
+    },
+    "1547": {
+        "ЗРЗ-1": ("prohibited", None, "2.1"),
+        "ЗРЗ-2": ("viewing_platforms", None, "3.1, 3.3–3.4"),
+        "ЗРЗ-3": ("regulated", 14, "5.2"),
+        "ЗРЗ-4": ("regulated", 17, "7.2"),
+        "ЗРЗ-5": ("regulated", 22, "9.2"),
+    },
     "1548": {
         "ЕЗРЗ-1": ("special_conditions", None, "1.15, 2.1"),
         "ЕЗРЗ-2": ("special_conditions", None, "3.1–3.3, 4"),
@@ -102,39 +151,72 @@ HOLES = {
     ("1540","ЗРЗ-3","outer1"): ("inner1",),
     ("1541","ЗРЗ-1","outer"): ("inner",),
     ("1541","ЗРЗ-2","outer"): ("inner",),
+    ("1543","ЕЗРЗ-3","outer1"): ("inner1","inner2"),
+    ("1543","ЕЗОПЛ","outer1"): ("inner1",),
+    ("1544","ОЗ","outer_2"): ("inner_2",),
+    ("1544","ЗРЗ-5","outer_2"): ("inner_2",),
+    ("1545","ЗРЗ-1","outer"): tuple(f"inner{i}" for i in range(1,6)),
+    ("1545","ЗРЗ-3","outer"): tuple(f"inner{i}" for i in range(1,6)),
+    ("1546","ЗРЗ-1","outer_1"): ("inner_1",),
+    ("1546","ЗРЗ-2","outer_1"): ("inner_1","inner_2","inner_3"),
+    ("1547","ЗРЗ-1","outer1"): ("inner1","inner2"),
+    ("1547","ЗРЗ-3","outer1"): ("inner1","inner2","inner3","inner4"),
+    ("1547","ЗРЗ-5","outer1"): tuple(f"inner{i}" for i in range(1,7)),
     ("1548","ЕЗРЗ-1","outer1"): ("inner1","inner2"),
     ("1548","ЕЗРЗ-1","outer2"): ("inner3","inner4"),
     ("1548","ЕЗРЗ-1","outer3"): ("inner5",),
     ("1548","ЕЗРЗ-6","outer2"): ("inner1",),
 }
 
+# Grossly inconsistent printed vertices, not corrected by guessing.
+EXCLUDED_PARTS = {
+    ("1543","ЕЗРЗ-2","outer4"), # platform-sized label, 0.5 km edges
+    ("1544","ЗРЗ-1","outer_1"), # point 87, 1.6 km jump
+    ("1544","ЗРЗ-2","outer_2"), # point 95, 1.5 km jump
+}
+EXCLUDED_HOLES = {("1545","ЗРЗ-3","inner3")} # point 137 has a missing digit
+# This hole relation is explicitly prescribed; two holes touch the outer
+# ring. Subtract the union without moving any of the published vertices.
+TOUCHING_HOLES = {("1547","ЗРЗ-5","outer1")}
+
+def read_ring(rows):
+    points=list(zip(rows.y_east_m,rows.x_north_m))
+    if (points[0]!=points[-1] and rows.vertex.iloc[0]==rows.vertex.iloc[-1]
+            and hypot(points[0][0]-points[-1][0],points[0][1]-points[-1][1])<=.011):
+        # Same named monument point rounded at a different decimal precision.
+        points[-1]=points[0]
+    return points
+
 def additional_zones(path):
     groups = pd.read_csv(path, dtype={"act": str})
     for (act, code), q in groups.groupby(["act", "zone_code"], sort=False):
-        rings = {key:list(zip(v.y_east_m, v.x_north_m)) for key,v in q.groupby("ring")}
+        rings = {key:read_ring(v) for key,v in q.groupby("ring")}
         for key, exterior in rings.items():
-            if not key.startswith("outer"): # missing coordinate: no guessed closing edge
+            ident=(act,code,key)
+            if not key.startswith("outer") or ident in EXCLUDED_PARTS:
                 continue
-            holes = [rings[h] for h in HOLES.get((act,code,key), ())]
-            assert all(r[0] == r[-1] for r in (exterior, *holes)), (act,code,key)
-            shape = Polygon(exterior, holes)
-            valid = shape.is_valid
+            hole_ids=HOLES.get(ident,())
+            holes=[rings[h] for h in hole_ids if (act,code,h) not in EXCLUDED_HOLES]
+            can_fill=len(holes)==len(hole_ids) and all(r[0]==r[-1] for r in (exterior,*holes))
+            shape=Polygon(exterior,holes) if can_fill else None
+            if can_fill and ident in TOUCHING_HOLES:
+                shape=Polygon(exterior).difference(unary_union([Polygon(h) for h in holes]))
+            valid=can_fill and shape.is_valid and not shape.is_empty
             if not valid:
-                shape = MultiLineString([shape.exterior, *shape.interiors])
-            name, url, subject = SOURCES[act]
-            construction, height, clause = SUPPLEMENT_REGIMES.get(act,{}).get(code,
+                shape=MultiLineString([exterior,*holes])
+            name,url,subject=SOURCES[act]
+            construction,height,clause=SUPPLEMENT_REGIMES.get(act,{}).get(code,
                 ("regulated",None,"Приложение 2"))
-            landscape = code.startswith(("ЗОЛ","ЕЗОПЛ"))
+            kind="landscape" if code.startswith(("ЗОЛ","ЕЗОПЛ")) else "special" if code=="ОЗ" else "regulation"
             yield dict(
-                evidence="act_table", zone_kind="landscape" if landscape else "regulation", zone_code=code,
-                zone_type=("Зона охраняемого природного ландшафта" if landscape
-                    else "Зона регулирования застройки и хозяйственной деятельности"),
-                source_fid=None, act=name, act_url=url, subject=subject, part=key,
+                evidence="act_table",zone_kind=kind,zone_code=code,
+                zone_type={"landscape":"Зона охраняемого природного ландшафта",
+                           "special":"Охранная зона"}.get(kind,"Зона регулирования застройки и хозяйственной деятельности"),
+                source_fid=None,act=name,act_url=url,subject=subject,part=key,
                 display="polygon" if valid else "line_no_fill",
-                geometry=gpd.GeoSeries([shape], crs=MSK60).to_crs(4326).iloc[0],
-                capital_construction=construction, max_height_m=height, regime_clause=clause,
+                geometry=gpd.GeoSeries([shape],crs=MSK60).to_crs(4326).iloc[0],
+                capital_construction=construction,max_height_m=height,regime_clause=clause,
             )
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

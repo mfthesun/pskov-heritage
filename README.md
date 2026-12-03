@@ -5,7 +5,7 @@
 ## Результаты
 
 - [Короткий рассказ для команды и предложения к фломастер-плану](reports/heritage_block.md), [таблица сценариев](reports/tables/scenarios.csv), [редактируемые точки](maps/03_точки_фломастер_плана.geojson).
-- [Десять карт для презентации](docs/presentation_maps.md): обзор, отдельные карты ОКН, исторического поселения, зон и охраняемых видов.
+- [Карты для презентации и крупные фрагменты](docs/presentation_maps.md): обзор, отдельные карты ОКН, исторического поселения, зон и охраняемых видов.
 - [ГИС-сверка](docs/gis_verification.md), [таблица отбора](data/processed/spatial_selection.csv), [слои GeoPackage](data/processed/heritage.gpkg) и [сводка проверок](data/processed/summary.json).
 - [Каталог источников](docs/source_catalog.md), [верификация исторических тезисов](docs/history_verification.md), [разбор семи командных PDF](reports/team_pdf_findings.md).
 - [Сверка документов по Покровскому углу](docs/pokrova_legal_sources.md), [координаты из актов](data/raw/pokrova_boundaries_msk60.csv).
@@ -21,6 +21,7 @@ PATH="$PWD/.venv/bin:$PATH" .venv/bin/jupyter nbconvert --to notebook --execute 
   notebooks/heritage.ipynb --output-dir=/tmp --output=pskov-heritage-executed.ipynb \
   --ExecutePreprocessor.timeout=120
 .venv/bin/python -m scripts.plot_presentation_maps
+.venv/bin/python -m scripts.plot_presentation_details
 .venv/bin/python -m scripts.build_research_pdf
 .venv/bin/python -m pytest -q
 ```

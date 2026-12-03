@@ -42,23 +42,28 @@ def new_map(bounds):
     ax.set_autoscale_on(False)
     return fig, ax
 
-def _read_esri(bounds, cache):
+def _read_esri(bounds, cache, *, native_tiles=False):
     w=1800
     h=round(w * (bounds[3]-bounds[1])/(bounds[2]-bounds[0]))
     args={"bbox":",".join(f"{n:.3f}" for n in bounds),"bboxSR":32635,"imageSR":32635,
           "size":f"{w},{h}","format":"png32","transparent":"false","f":"image"}
     tag=sha256(json.dumps(args,sort_keys=True).encode()).hexdigest()[:20]
-    path=cache/f"{tag}.png"
+    path=cache/f"{tag}{'-native' if native_tiles else ''}.png"
     if not path.exists():
         cache.mkdir(parents=True,exist_ok=True)
         try:
-            if bounds[2]-bounds[0]<2300:
+            if native_tiles:
+                blob=_esri_tiles(bounds,w,h,min_native_pixels=1660)
+            elif bounds[2]-bounds[0]<2300:
                 raise ValueError("use Esri tiles for large-scale detail")
-            with urlopen(ESRI+'/export?'+urlencode(args),timeout=15) as f:
-                blob=f.read(22_000_000)
-            if not blob.startswith(b'\x89PNG\r\n\x1a\n\x00'):
-                raise RuntimeError(f"Esri не вернул PNG: {blob[:100]!r}")
+            else:
+                with urlopen(ESRI+'/export?'+urlencode(args),timeout=15) as f:
+                    blob=f.read(22_000_000)
+                if not blob.startswith(b'\x89PNG\r\n\x1a\n\x00'):
+                    raise RuntimeError(f"Esri не вернул PNG: {blob[:100]!r}")
         except (OSError,ValueError,RuntimeError) as err:
+            if native_tiles:
+                raise
             print("Esri: тот же источник, через тайлы:",err,flush=True)
             blob=_esri_tiles(bounds,w,h)
         temp=path.with_suffix(".tmp")
@@ -66,7 +71,7 @@ def _read_esri(bounds, cache):
         temp.replace(path)
     return plt.imread(io.BytesIO(path.read_bytes()))
 
-def _esri_tiles(bounds, w, h):
+def _esri_tiles(bounds, w, h, min_native_pixels=0):
     import contextily as cx
     import numpy as np
     import xyzservices
@@ -79,10 +84,21 @@ def _esri_tiles(bounds, w, h):
     trans=Transformer.from_crs(TARGET_CRS,3857,always_xy=True)
     west,south,east,north=trans.transform_bounds(xmin,ymin,xmax,ymax,densify_pts=21)
     zoom=min(16,max(5,round(np.log2(156543.03*w/(east-west)))))
-    src=xyzservices.TileProvider(name="World Light Gray Base",url=ESRI+"/tile/{z}/{y}/{x}",
+    if min_native_pixels:
+        # Project the centre line of the actual field, not the larger tile bbox.
+        # Check both directions after accounting for Web Mercator scale.
+        native_x,native_y=source_pixel_counts(bounds,zoom)
+        while min(native_x,native_y)<min_native_pixels and zoom<16:
+            zoom+=1
+            native_x,native_y=source_pixel_counts(bounds,zoom)
+        if min(native_x,native_y)<min_native_pixels:
+            raise ValueError(f"Esri z{zoom}: {native_x:.0f} × {native_y:.0f} исходных пикселей")
+        print(f"Esri z{zoom}: {native_x:.0f} × {native_y:.0f} исходных пикселей",flush=True)
+    service=ESRI.replace("server.arcgisonline.com","services.arcgisonline.com") if min_native_pixels else ESRI
+    src=xyzservices.TileProvider(name="World Light Gray Base",url=service+"/tile/{z}/{y}/{x}",
                                  attribution=CREDIT,max_zoom=16)
     img,extent=cx.bounds2img(west,south,east,north,zoom=zoom,source=src,
-                             n_connections=2,max_retries=2,wait=1,timeout=12)
+                             n_connections=4 if min_native_pixels else 2,max_retries=2,wait=1,timeout=12)
     left,right,bottom,top=extent
     result=np.full((3,h,w),247,dtype=np.uint8)
     reproject(np.moveaxis(img[:,:,:3],-1,0),result,
@@ -93,10 +109,23 @@ def _esri_tiles(bounds, w, h):
     Image.fromarray(np.moveaxis(result,0,-1)).save(buf,format="PNG")
     return buf.getvalue()
 
-def add_base(ax, cache):
+def source_pixel_counts(bounds,zoom):
+    from math import hypot
+    from pyproj import Transformer
+    x0,y0,x1,y1=bounds
+    xm,ym=(x0+x1)/2,(y0+y1)/2
+    project=Transformer.from_crs(TARGET_CRS,3857,always_xy=True).transform
+    west,east=project(x0,ym),project(x1,ym)
+    south,north=project(xm,y0),project(xm,y1)
+    metres_per_pixel=156543.03/(2**zoom)
+    return (hypot(east[0]-west[0],east[1]-west[1])/metres_per_pixel,
+            hypot(north[0]-south[0],north[1]-south[1])/metres_per_pixel)
+
+
+def add_base(ax, cache, *, native_tiles=False):
     x0,x1=ax.get_xlim()
     y0,y1=ax.get_ylim()
-    bg=_read_esri((x0,y0,x1,y1),cache)
+    bg=_read_esri((x0,y0,x1,y1),cache,native_tiles=native_tiles)
     renderer = ax.figure.canvas.get_renderer()
     frame = ax.get_window_extent(renderer)
     if bg.shape[1] < frame.width - 1 or bg.shape[0] < frame.height - 1:
