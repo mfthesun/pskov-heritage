@@ -19,10 +19,10 @@ from .maptools import TARGET_CRS, choose_scale_distance, set_extent
 
 DPI = 200
 SIZE = (12, 9)
-# A square geographic viewport leaves a separate column for key context.
-MAP_HEIGHT = .65
+# Use nearly the full height of the export for the map itself.
+MAP_HEIGHT = .921
 MAP_WIDTH = MAP_HEIGHT * SIZE[1] / SIZE[0]
-RECT = (.035, .220, MAP_WIDTH, MAP_HEIGHT)
+RECT = (.014, .065, MAP_WIDTH, MAP_HEIGHT)
 INK = "#203142"
 DIM = "#415466"
 FOOT = [pe.withStroke(linewidth=2.6, foreground="#f5f8fb")]
@@ -33,18 +33,13 @@ CREDIT = "Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS user co
 def wrap(s, n):
     return '\n'.join(textwrap.fill(line, n, break_long_words=False, break_on_hyphens=False) for line in s.split('\n'))
 
-def new_map(number, title, subtitle, bounds):
+def new_map(bounds):
     fig = plt.figure(figsize=SIZE, dpi=DPI, facecolor='none')
     ax = fig.add_axes(RECT, facecolor="#e8ecf0")
     ax.set_aspect('equal', adjustable='box')
     ax.set_axis_off()
     set_extent(ax, *bounds)
     ax.set_autoscale_on(False)
-    def head(x,y,t,size,**kw):
-        return fig.text(x,y,t,fontsize=size,va='top',color=INK,fontfamily="DejaVu Sans",path_effects=FOOT,**kw)
-    head(.03,.975,title,23,weight='bold')
-    head(.031,.928,subtitle,12)
-    head(.970,.971,number,19,weight='bold',ha='right')
     return fig, ax
 
 def _read_esri(bounds, cache):
@@ -127,52 +122,50 @@ def label(ax,p,name,offset=(6,6),color=INK,size=13,weight='normal',leader=False)
                        va='center',color=color,weight=weight,fontsize=size,path_effects=TEXTHALO,
                        zorder=26,annotation_clip=True,**kw)
 
-def finish_map(fig, ax, handles, note, source, path):
+def finish_map(fig, ax, handles, path):
     # Every auxiliary item sits outside the geographic frame.
     x0, x1 = ax.get_xlim()
     distance = choose_scale_distance(x1 - x0, .23)
     width = distance / (x1 - x0) * ax.get_position().width
-    sx, sy = .055, .155
+    sx, sy = .032, .019
     marks = []
     for i in range(4):
-        mark = Rectangle((sx + width*i/4,sy),width/4,.006,
+        mark = Rectangle((sx + width*i/4, sy), width/4, .005,
                          transform=fig.transFigure,facecolor=INK if i%2==0 else 'white',edgecolor=INK,lw=.7)
         fig.add_artist(mark)
         marks.append(mark)
     unit, divisor = ('км',1000) if distance >= 1000 else ('м',1)
     for i,name in enumerate(('0', f'{distance/2/divisor:g}', f'{distance/divisor:g} {unit}')):
-        marks.append(fig.text(sx + width*i/2,sy+.009,name.replace('.',','),ha='center',va='bottom',
-                              color=INK,fontsize=9.5,path_effects=FOOT))
-    north=fig.text(.964,.845,'С',ha='center',va='bottom',fontsize=12,weight='bold',color=INK,path_effects=FOOT)
-    arrow = ax.annotate("",xy=(.964,.844),xytext=(.964,.793),xycoords=fig.transFigure,
+        marks.append(fig.text(sx + width*i/2,sy+.008,name.replace('.',','),ha='center',va='bottom',
+                              color=INK,fontsize=11,path_effects=FOOT))
+    nx=.949
+    north=fig.text(nx,.960,'С',ha='center',va='bottom',fontsize=14,weight='bold',color=INK,path_effects=FOOT)
+    arrow = ax.annotate("",xy=(nx,.952),xytext=(nx,.891),xycoords=fig.transFigure,
                         annotation_clip=False,clip_on=False,
-                        arrowprops=dict(arrowstyle='-|>',mutation_scale=15,lw=1.5,color=INK,path_effects=TEXTHALO))
+                        arrowprops=dict(arrowstyle='-|>',mutation_scale=17,lw=1.6,color=INK,path_effects=TEXTHALO))
     arrow.arrow_patch.set_clip_on(False)
-    aside=fig.text(.581,.775,wrap(note,34),fontsize=12.2,va='top',linespacing=1.28,
-                   color=DIM,path_effects=FOOT)
     for h in handles:
-        h.set_label(wrap(h.get_label(),23))
-    count=len(handles)
-    fontsize=11.4 if count<=6 else 9.5
-    legend=fig.legend(handles=handles,title="Условные обозначения",title_fontsize=11,fontsize=fontsize,
-                      ncol=min(3,count),loc='lower right',bbox_to_anchor=(.973,.074),borderaxespad=0,
-                      frameon=False,labelspacing=.48,columnspacing=.85,handlelength=1.5,handletextpad=.55,
+        h.set_label(wrap(h.get_label(),25))
+    legend=fig.legend(handles=handles,title="Условные обозначения",title_fontsize=13.0,
+                      fontsize=11.8,loc='lower left',bbox_to_anchor=(.725,.065),borderaxespad=0,
+                      frameon=False,labelspacing=.67,handlelength=1.33,handletextpad=.64,
                       labelcolor=INK,alignment='left')
     legend.get_title().set_fontweight('bold')
     legend.get_title().set_color(INK)
     for a in legend.get_texts()+[legend.get_title()]: a.set_path_effects(FOOT)
-    fig.text(.035,.052,source,fontsize=8.4,va='top',color=DIM,path_effects=FOOT)
-    fig.text(.035,.028,f"Подложка: {CREDIT}",fontsize=8.1,va='top',color=DIM,path_effects=FOOT)
     fig.canvas.draw()
     renderer=fig.canvas.get_renderer()
     frame=ax.get_window_extent(renderer)
     l=legend.get_window_extent(renderer)
-    assert l.y1 < frame.y0, f"Легенда перекрывает карту: {path} {l.y1} >= {frame.y0}"
-    for a in [*marks, aside, north, arrow.arrow_patch]:
+    canvas=fig.bbox
+    assert l.x0 > frame.x1, f"Легенда перекрывает карту: {path}"
+    assert l.x1 < canvas.x1-10, f"Легенда выходит за поле: {path} {l.x1}"
+    for a in [*marks, north, arrow.arrow_patch]:
         b=a.get_window_extent(renderer)
         assert not b.overlaps(frame) and not b.overlaps(l), (path,b,frame,l)
-    for a in fig.texts:
-        b=a.get_window_extent(renderer)
-        assert b.x1<=fig.bbox.x1 and b.y0>=0, f"Выход текста за холст: {a.get_text()}"
-    fig.savefig(path,dpi=DPI,facecolor='none',transparent=True)
+        assert canvas.contains(b.x0,b.y0) and canvas.contains(b.x1,b.y1), (path,b)
+    # Store credits as PNG metadata, not visible furniture. Add them on or near the
+    # image when laying out slides/reports (see docs/presentation_maps.md).
+    fig.savefig(path,dpi=DPI,facecolor='none',transparent=True,
+                metadata={"Description": f"Подложка: {CREDIT}"})
     plt.close(fig)

@@ -112,13 +112,25 @@ class Flow:
             self.y -= PARAGRAPH_GAP
 
     def image(self, path, width=X1 - X0):
-        image_height, image_width = plt.imread(path).shape[:2]
+        from PIL import Image
+        with Image.open(path) as png:
+            image_width, image_height = png.size
+            credit = png.info.get("Description", "")
         height = width * image_height / image_width
-        self._ensure(height + IMAGE_GAP)
+        credits = list(wrap(credit, LINK_SIZE, TEXT_FONT, width)) if credit.startswith("Подложка:") else []
+        credit_height = sum(measure(line, LINK_SIZE, TEXT_FONT)[1] + LINK_LEAD for line in credits)
+        self._ensure(height + IMAGE_GAP + credit_height)
         self.items.append({
             "kind": "image", "x": X0, "y": self.y, "w": width, "h": height, "path": path,
         })
-        self.y -= height + IMAGE_GAP
+        self.y -= height
+        for line in credits:
+            self.items.append({
+                "kind": "text", "x": X0, "y": self.y, "text": line,
+                "size": LINK_SIZE, "family": TEXT_FONT, "color": "#53545b",
+            })
+            self.y -= measure(line, LINK_SIZE, TEXT_FONT)[1] + LINK_LEAD
+        self.y -= IMAGE_GAP
 
     def finish(self):
         if self.items or not self.pages:

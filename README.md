@@ -5,7 +5,7 @@
 ## Результаты
 
 - [Короткий рассказ для команды и предложения к фломастер-плану](reports/heritage_block.md), [таблица сценариев](reports/tables/scenarios.csv), [редактируемые точки](maps/03_точки_фломастер_плана.geojson).
-- [Девять карт для презентации](docs/presentation_maps.md): обзор, отдельные карты ОКН, исторического поселения, зон и охраняемых видов.
+- [Десять карт для презентации](docs/presentation_maps.md): обзор, отдельные карты ОКН, исторического поселения, зон и охраняемых видов.
 - [ГИС-сверка](docs/gis_verification.md), [таблица отбора](data/processed/spatial_selection.csv), [слои GeoPackage](data/processed/heritage.gpkg) и [сводка проверок](data/processed/summary.json).
 - [Каталог источников](docs/source_catalog.md), [верификация исторических тезисов](docs/history_verification.md), [разбор семи командных PDF](reports/team_pdf_findings.md).
 - [Сверка документов по Покровскому углу](docs/pokrova_legal_sources.md), [координаты из актов](data/raw/pokrova_boundaries_msk60.csv).
@@ -35,4 +35,4 @@ PATH="$PWD/.venv/bin:$PATH" .venv/bin/jupyter nbconvert --to notebook --execute 
 
 ## Карты для презентации
 
-[Оглавление карт и источники](docs/presentation_maps.md). Формат PNG RGBA 2400 × 1350 (16:9). Генератор использует локальные слои проекта и Esri World Light Gray Base; растры кэшируются в `tmp/esri-presentation`. Запускайте его после ноутбука, если нужно обновить итоговые PNG: прежние модули строят исследовательские схемы в старом оформлении.
+[Оглавление карт и источники](docs/presentation_maps.md). Формат PNG RGBA 2400 × 1800 (4:3). Генератор использует локальные слои проекта и Esri World Light Gray Base; растры кэшируются в `tmp/esri-presentation`. Запускайте его после ноутбука, если нужно обновить итоговые PNG: прежние модули строят исследовательские схемы в старом оформлении.
