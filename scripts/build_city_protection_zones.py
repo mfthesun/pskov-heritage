@@ -84,8 +84,21 @@ SOURCES = {
     "1541": ("Приказ Минкультуры России 13.08.2024 № 1541",
              "https://bazanpa.ru/minkultury-rossii-prikaz-n1541-ot13082024-h6549719/",
              "Церковь Косьмы и Дамиана с Примостья"),
-    "92": ("Постановление Псковского областного Собрания депутатов 23.11.2016 № 92",
-           None, "Дом жилой, Рижский проспект, 7"),
+    "297": ("Постановление Псковского областного Собрания депутатов 06.06.2017 № 297",
+             "https://www.lawmix.ru/zakonodatelstvo/2628995", "Церковь Климента Папы Римского и три ОКН"),
+    "923": ("Постановление Псковского областного Собрания депутатов 19.12.2024 № 923",
+             "https://base.garant.ru/411204123/", "Объединённая зона в Запсковье"),
+    "982": ("Постановление Псковского областного Собрания депутатов 27.02.2025 № 982",
+             "https://base.garant.ru/411573369/b89690251be5277812a78962f6302560/",
+             "Объединённая зона в районе Воровского и Кузнецкой"),
+    "1126": ("Постановление Псковского областного Собрания депутатов 30.10.2025 № 1126",
+              None,
+              "Дом жилой, Советская улица, 118"),
+    "1141": ("Постановление Псковского областного Собрания депутатов 16.06.2020 № 1141",
+              None,
+              "Церковь Жен Мироносиц, часовни и надвратная колокольня"),
+    "92": ("Постановление Псковского областного Собрания депутатов 23.11.2016 № 92 (ред. № 409)",
+           "https://www.lawmix.ru/zakonodatelstvo/2743597", "Дом жилой, Рижский проспект, 7"),
 }
 
 SUPPLEMENT_REGIMES = {
@@ -135,6 +148,34 @@ SUPPLEMENT_REGIMES = {
         "ЗРЗ-4": ("regulated", 17, "7.2"),
         "ЗРЗ-5": ("regulated", 22, "9.2"),
     },
+    "297": {
+        "ОЗ": ("prohibited_except_regeneration", None, "I.1.1"),
+        **{f"ЗРЗ-{n}":("regulated",height,"II.2.2") for n,height in enumerate((12,12,14,14,18,21,21),1)},
+        "ЗОЛ": ("prohibited", None, "III.1.1, III.2"),
+    },
+    "923": {
+        "ЕЗРЗ-1": ("prohibited_except_regeneration", None, "I.1(1)"),
+        "ЕЗРЗ-2": ("regulated", 14, "II.2(2)(а)"),
+        "ЕЗРЗ-3": ("regulated", 17, "III.2(2)(а)"),
+    },
+    "982": {
+        "ЕЗРЗ-1": ("prohibited", None, "I.1(1)"),
+        "ЕЗРЗ-2": ("prohibited", None, "II.1(1)"),
+        "ЕЗРЗ-3": ("regulated", 14, "III.2(2)(а)"),
+        "ЕЗРЗ-4": ("regulated", 17, "IV.2(2)(а)"),
+        "ЕЗРЗ-5": ("regulated", 22, "V.2(2)(а)"),
+    },
+    "1126": {
+        "ОЗ": ("prohibited_except_regeneration", None, "I.1"),
+        "ЗРЗ-1": ("prohibited", None, "II.3–4"),
+        "ЗРЗ-2": ("regulated", 12, "III.3"),
+        "ЗРЗ-3": ("regulated", 12, "второй разд. III.3–4"),
+    },
+    "1141": {
+        **{f"ЕЗРЗ {code}":("regulated",height,"I.2(2)") for code,height in
+           (("1.1",8),("1.2",14),("2.1",10),("2.2",36),("2.3",15),("2.4",12),("3.1",18),("3.2",15))},
+        "ЕЗОЛ": ("prohibited", None, "II.1(7)"),
+    },
     "1548": {
         "ЕЗРЗ-1": ("special_conditions", None, "1.15, 2.1"),
         "ЕЗРЗ-2": ("special_conditions", None, "3.1–3.3, 4"),
@@ -148,6 +189,10 @@ SUPPLEMENT_REGIMES = {
 # Section and point sequences in the text; e.g. parts 1/2 of the first
 # lists of ESZRZ-1 holes belong to its first exterior, not to all of them.
 HOLES = {
+    ("1126","ОЗ","outer"): ("inner",),
+    ("923","ЕЗРЗ-2","outer_1"): tuple(f"inner_1_{i}" for i in range(1,15)),
+    ("982","ЕЗРЗ-2","outer_1"): ("inner_1",),
+    ("982","ЕЗРЗ-3","outer_1"): tuple(f"inner_1_{i}" for i in range(1,43)),
     ("1540","ЗРЗ-3","outer1"): ("inner1",),
     ("1541","ЗРЗ-1","outer"): ("inner",),
     ("1541","ЗРЗ-2","outer"): ("inner",),
@@ -170,6 +215,10 @@ HOLES = {
 
 # Grossly inconsistent printed vertices, not corrected by guessing.
 EXCLUDED_PARTS = {
+    ("982","ЕЗРЗ-3","outer_1"), # point 204 is 450 km outside the city
+    ("982","ЕЗРЗ-3","outer_2"), # conflicting coordinates for points in adjoining sections
+    ("982","ЕЗРЗ-4","outer_4"),
+    ("982","ЕЗРЗ-4","outer_8"),
     ("1543","ЕЗРЗ-2","outer4"), # platform-sized label, 0.5 km edges
     ("1544","ЗРЗ-1","outer_1"), # point 87, 1.6 km jump
     ("1544","ЗРЗ-2","outer_2"), # point 95, 1.5 km jump
@@ -195,6 +244,10 @@ def additional_zones(path):
             ident=(act,code,key)
             if not key.startswith("outer") or ident in EXCLUDED_PARTS:
                 continue
+            if act=="1141" and exterior[0]!=exterior[-1]:
+                # The narrative explicitly joins the last vertex to the first.
+                # This table omits the repeated closing coordinate for every part.
+                exterior=[*exterior,exterior[0]]
             hole_ids=HOLES.get(ident,())
             holes=[rings[h] for h in hole_ids if (act,code,h) not in EXCLUDED_HOLES]
             can_fill=len(holes)==len(hole_ids) and all(r[0]==r[-1] for r in (exterior,*holes))
@@ -207,7 +260,7 @@ def additional_zones(path):
             name,url,subject=SOURCES[act]
             construction,height,clause=SUPPLEMENT_REGIMES.get(act,{}).get(code,
                 ("regulated",None,"Приложение 2"))
-            kind="landscape" if code.startswith(("ЗОЛ","ЕЗОПЛ")) else "special" if code=="ОЗ" else "regulation"
+            kind="landscape" if code.startswith(("ЗОЛ","ЕЗОПЛ","ЕЗОЛ")) else "special" if code=="ОЗ" else "regulation"
             yield dict(
                 evidence="act_table",zone_kind=kind,zone_code=code,
                 zone_type={"landscape":"Зона охраняемого природного ландшафта",

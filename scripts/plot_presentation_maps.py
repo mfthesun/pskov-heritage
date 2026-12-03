@@ -302,6 +302,14 @@ def draw_city_regimes(ax,zones):
             show.append(area(title,(*mc.to_rgb(clr),.36),clr))
         elif len(opened):
             show.append(line(title,clr,":",1.4))
+    # Do not silently choose a height where the published parts conflict.
+    m=regimes[regimes.act.fillna("").str.endswith("№ 1141")]
+    if {"ЕЗРЗ 2.2","ЕЗРЗ 3.2"}.issubset(set(m.zone_code)):
+        intersection=m[m.zone_code.eq("ЕЗРЗ 2.2")].geometry.union_all().intersection(
+            m[m.zone_code.eq("ЕЗРЗ 3.2")].geometry.union_all())
+        if intersection.area>1:
+            style(series(intersection),ax,facecolor="#f9edaa",edgecolor="#773b1c",hatch="xxx",linewidth=.9,zorder=22)
+            show.append(area("Пересечение разных высотных ограничений","#f9edaa","#773b1c","xxx"))
     if regimes.display.eq("line_no_fill").any():
         show.append(line("Цветной пунктир: только граница зоны",DASH,":",1.4))
     if len(regimes) and regimes.zone_kind.eq("landscape").any():
