@@ -1,0 +1,12 @@
+{
+"type": "FeatureCollection",
+"name": "city_zone_documented_subjects",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"xy_coordinate_resolution": 1e-08,
+"features": [
+{ "type": "Feature", "properties": { "registry_number": "601410272420016", "act_number": 1548, "act": "Приказ Минкультуры России 13.08.2024 № 1548", "act_url": "https://www.consultant.ru/document/cons_doc_LAW_491593/", "subject": "Приказная палата", "evidence": "act_subject_registry_point", "geometry_role": "heritage_object_location_not_zone_boundary" }, "geometry": { "type": "Point", "coordinates": [ 28.3301646, 57.820176 ] } },
+{ "type": "Feature", "properties": { "registry_number": "601420272420056", "act_number": 1548, "act": "Приказ Минкультуры России 13.08.2024 № 1548", "act_url": "https://www.consultant.ru/document/cons_doc_LAW_491593/", "subject": "Троицкий кафедральный собор с колокольней", "evidence": "act_subject_registry_point", "geometry_role": "heritage_object_location_not_zone_boundary" }, "geometry": { "type": "Point", "coordinates": [ 28.3290757, 57.8220851 ] } },
+{ "type": "Feature", "properties": { "registry_number": "601520271640006", "act_number": 1541, "act": "Приказ Минкультуры России 13.08.2024 № 1541", "act_url": "https://01.normacs.ru/Doclist/doc/26J5G.html", "subject": "Церковь Косьмы и Дамиана с Примостья, остатки колокольни, ворота и ограда", "evidence": "act_subject_registry_point", "geometry_role": "heritage_object_location_not_zone_boundary" }, "geometry": { "type": "Point", "coordinates": [ 28.33379991, 57.8232609 ] } },
+{ "type": "Feature", "properties": { "registry_number": "611320010640016", "act_number": 1540, "act": "Приказ Минкультуры России 13.08.2024 № 1540", "act_url": "https://publication.pravo.gov.ru/document/0001202411140018", "subject": "Преображенский собор Мирожского монастыря", "evidence": "act_subject_registry_point", "geometry_role": "heritage_object_location_not_zone_boundary" }, "geometry": { "type": "Point", "coordinates": [ 28.32906304, 57.80639703 ] } }
+]
+}
