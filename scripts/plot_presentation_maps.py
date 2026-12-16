@@ -129,7 +129,7 @@ def build_maps(out=MAPS,cache=CACHE):
     label_set(a,place,{k:(v[0],v[1]) for k,v in PLACES.items()},13)
     finish_map(f,
                a,
-               [marker("Псков",RED,'D'),marker("Населённый пункт",PUR),
+               [marker("Псков",RED,'D'),marker("Населенный пункт",PUR),
                     line("Автомобильный маршрут",PUR),line("Граница области",CITY)],
                out/"01_связи_области.png")
     # 02: urban heritage evidence and morphologies.
@@ -211,15 +211,12 @@ def build_maps(out=MAPS,cache=CACHE):
                     area("Территория церкви","none",RED,'///'),
                     line("Граница ЕЗРЗ-3",ZER,'--'),marker("Точка обследования",WALK,'^')],
                out/"04_охранные_границы.png")
-    # 05: settlement bounds (separate from OКН territory and protection zones).
+    # 05: settlement bounds only (separate from OKN territories and protection zones).
     f,a=page(bounds(s,380),cache)
     draw_set(a,s)
-    for k,name,off in [('0003','Кремль',(8,12)),('0001','Вознесенский монастырь',(-8,-8))]:
-        g=pieces[k];style(g,a,color=RED,alpha=.68,zorder=7)
-        label(a,g.iloc[0].representative_point(),name,off,RED,13,leader=True)
     finish_map(f,
                a,
-               [settlement_handle(),area("Территория памятника",RED)],
+               [settlement_handle()],
                out/"05_историческое_поселение.png")
     # 06: independently readable category map, including the separate identified list.
     f,a=page(city_extent,cache)
@@ -345,7 +342,7 @@ def build_views(out,cache,s):
     zoom=gpd.GeoSeries([s.iloc[0],v.geometry.union_all().envelope],crs=TARGET_CRS)
     f,a=page(bounds(zoom,425),cache)
     draw_set(a,s,False)
-    halo_line(a,pan,BLUE,3.8,z=10)
+    halo_line(a,pan,BLUE,3.2,z=10)
     halo_line(a,vv,PUR,2.4,ls=(0,(7,3)),z=11)
     pts(a,origins,PUR,'^',110,19)
     for row in vv.itertuples():
@@ -357,8 +354,10 @@ def build_views(out,cache,s):
     for row in pan.itertuples():
         i=int(row.id[-1])
         display="П"+str(i)
-        point=row.geometry.interpolate({1:.32,2:.59,3:.57}.get(i,.5),normalized=True)
-        label(a,point,display,(-9,-12),BLUE,13,'bold',leader=True)
+        t={1:.35,2:.58,3:.57}.get(i,.5)
+        offset={1:(18,-4),2:(-18,-4),3:(6,-14)}.get(i,(-9,-12))
+        point=row.geometry.interpolate(t,normalized=True)
+        label(a,point,display,offset,BLUE,13,'bold',leader=True)
     for row in origins.itertuples():
         i=int(row.id[-1])
         display="В"+str(i) if row.id.startswith("V") else row.id
@@ -370,7 +369,7 @@ def build_views(out,cache,s):
         label(a,endpoint,row.target,(9,8),PUR,10.5,leader=True)
     finish_map(f,
                a,
-               [line("Панорамы:\nП1 Правый берег Великой\nП2 Левый берег Великой\nП3 Долина Псковы",BLUE,width=3.8),
+               [line("Панорамы:\nП1 Правый берег Великой\nП2 Левый берег Великой\nП3 Долина Псковы",BLUE,width=3.2),
                     line("Направления вида",PUR,(0,(7,3))),
                     marker("Точки обзора:\nВ1 Рижский проспект\nВ2 Коммунальная улица\nВ3 Гдовское шоссе\nВ4 Мост 50-летия Октября",PUR,'^'),marker("Объект в конце вида",PUR),line("Граница исторического поселения",SET)],
                out/"09_охраняемые_виды.png")

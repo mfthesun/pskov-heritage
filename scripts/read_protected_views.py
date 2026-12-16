@@ -6,7 +6,7 @@ import geopandas as gpd
 from pyogrio import read_dataframe
 from shapely import get_parts
 from shapely.geometry import LineString, MultiLineString, Point
-from shapely.ops import linemerge, nearest_points, substring
+from shapely.ops import linemerge, nearest_points, substring, unary_union
 
 
 LEGAL = "Приказ от 28.12.2016 № 564, прил. 2, разд. 6; PDF с. 64–65, 79–82"
@@ -37,10 +37,33 @@ def make_layers(pbf):
         assert segment.geom_type == "LineString" and segment.length > 1000
         return segment
 
-    # Ось Великой ориентирована по течению (с юга). Сдвиг двух линий по разные
-    # стороны оси служит читаемости, за береговой линией или режимной границей не следуем.
+    # Ось Великой ориентирована по течению (с юга). Берега П1 и П2 выделяем
+    # строго по внешней границе полигона р. Великой из OSM.
     assert velika.coords[0][1] < velika.coords[-1][1]
-    shift = lambda g, sign: g.offset_curve(sign * 35, quad_segs=8, join_style=1)
+    vel_mp = layer("multipolygons", "osm_id = '2348641' OR osm_way_id = '31316515'")
+    vel_poly = unary_union(vel_mp.geometry)
+    assert vel_poly.geom_type == "Polygon"
+
+    def extract_bank(river_poly, axis, start_geom, end_geom, side):
+        u0 = axis.project(nearest_points(start_geom, axis)[1])
+        u1 = axis.project(nearest_points(end_geom, axis)[1])
+        lo, hi = min(u0, u1), max(u0, u1)
+        coords = list(river_poly.exterior.coords)
+        segs = []
+        for c0, c1 in zip(coords[:-1], coords[1:]):
+            mid = Point((c0[0] + c1[0]) / 2, (c0[1] + c1[1]) / 2)
+            d = axis.project(mid)
+            if not (lo <= d <= hi):
+                continue
+            p_a = axis.interpolate(max(0.0, d - 1.0))
+            p_b = axis.interpolate(min(axis.length, d + 1.0))
+            cross = (p_b.x - p_a.x) * (mid.y - p_a.y) - (p_b.y - p_a.y) * (mid.x - p_a.x)
+            if (side == "right" and cross < 0) or (side == "left" and cross > 0):
+                segs.append(LineString([c0, c1]))
+        merged = linemerge(segs)
+        assert merged.geom_type == "LineString" and merged.length > 1000
+        return merged
+
     rows = []
 
     def add(id, feature_type, label, anchor, target, geometry_basis, geometry, distance_m=None):
@@ -50,13 +73,14 @@ def make_layers(pbf):
                          distance_m=distance_m, geometry=geometry))
 
     add("P1", "panorama", "Правый берег Великой", "Мост 50-летия Октября", "Ипподромная ул.",
-        "Участок оси р. Великой между проекциями названных ориентиров, сдвинутый на 35 м вправо для разделения знаков",
-        shift(river_section(velika, bridge, ippodrom), -1))
+        "Правая береговая линия полигона р. Великой OSM между проекциями названных ориентиров",
+        extract_bank(vel_poly, velika, bridge, ippodrom, "right"))
     add("P2", "panorama", "Левый берег Великой", "Мост 50-летия Октября", "Комсомольская пл.",
-        "Участок оси р. Великой между проекциями названных ориентиров, сдвинутый на 35 м влево для разделения знаков",
-        shift(river_section(velika, bridge, square), 1))
+        "Левая береговая линия полигона р. Великой OSM между проекциями названных ориентиров",
+        extract_bank(vel_poly, velika, bridge, square, "left"))
     add("P3", "panorama", "Долина Псковы", "Инженерный мост", "Устье Псковы",
-        "Участок оси р. Псковы от моста до впадения в Великую", river_section(psk, engineer, confluence))
+        "Участок оси р. Псковы от Инженерного моста до устья (границы р. Великой)",
+        river_section(psk, engineer, confluence).difference(vel_poly))
 
     trinity = layer("multipolygons", "osm_way_id = '39012954'").geometry.iat[0].representative_point()
     mirozh = layer("multipolygons", "name = 'Спасо-Преображенский Мирожский монастырь'").geometry.iat[0].representative_point()
