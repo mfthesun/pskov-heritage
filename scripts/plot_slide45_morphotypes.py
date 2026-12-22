@@ -133,7 +133,8 @@ def build_slide45_morphotypes(out: Path = MAPS, cache: Path = CACHE):
         handles.append(area(title, clr, clr))
 
     draw_bounds(ax, city)
-    draw_set(ax, s, False)
+    s.boundary.plot(ax=ax, color="white", linewidth=4.2, alpha=0.85, zorder=14)
+    draw_set(ax, s, False, z=15)
     handles.append(line("Историческое поселение", SET))
 
     add_north_inside(ax)
