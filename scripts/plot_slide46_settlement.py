@@ -25,10 +25,14 @@ def build_slide46_settlement(out: Path = MAPS, cache: Path = CACHE):
 
     fig, ax = new_compact_map(CITY_CORE_EXTENT, cache)
 
-    # Промпояс как резерв трансформации
-    ind = blocks[blocks["land_use"].eq("industrial")]
-    if len(ind):
-        ind.plot(ax=ax, facecolor="#E2E8F0", edgecolor="#475569", hatch="///", linewidth=0.35, alpha=0.65, zorder=5)
+    # Промпояс как резерв трансформации (совпадает с фильтром в plot_slide45_morphotypes.py — 2018 га)
+    ind = blocks[
+        blocks["land_use"].eq("industrial")
+        | (blocks["land_use"].eq("transport") & (blocks["buildings_count"] > 0))
+    ]
+    ind_empty = ind[ind["population"] <= 0]
+    if len(ind_empty):
+        ind_empty.plot(ax=ax, facecolor="#E2E8F0", edgecolor="none", alpha=0.65, zorder=5)
 
     pop_blocks = blocks[blocks["population"] > 0].copy()
     bins = [
@@ -42,6 +46,10 @@ def build_slide46_settlement(out: Path = MAPS, cache: Path = CACHE):
         if len(sub):
             sub.plot(ax=ax, facecolor=clr, edgecolor="white", linewidth=0.2, alpha=alpha, zorder=7)
         handles.append(area(title, clr, "#64748B"))
+
+    # Штриховка промпояса поверх слоя плотности, чтобы 25 кварталов с населением (1269,5 га) не скрывались
+    if len(ind):
+        ind.plot(ax=ax, facecolor="none", edgecolor="#334155", hatch="///", linewidth=0.55, alpha=0.85, zorder=8)
 
     handles.append(area("Промпояс (резерв редевелопмента)", "#E2E8F0", "#475569", "///"))
 
