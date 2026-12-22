@@ -148,7 +148,7 @@ def build_map_21_pzz_comparison() -> None:
     # Правая панель: приближенный квадратный фрагмент центра из карты 36c_зоны_охраны_компакт.png
     z_img = Image.open(MAPS / "36c_зоны_охраны_компакт.png")
     zw, zh = z_img.size
-    z_crop = z_img.crop((int(zw * 0.21), int(zh * 0.24), int(zw * 0.66), int(zh * 0.84)))
+    z_crop = z_img.crop((int(zw * 0.25), int(zh * 0.24), int(zw * 0.70), int(zh * 0.84)))
 
     fig = plt.figure(figsize=SIZE, dpi=DPI, facecolor="none")
 
